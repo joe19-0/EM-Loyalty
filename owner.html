@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>EM Loyalty | Owner</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Jost:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <main class="container">
+        <header class="topbar">
+            <div class="brand-mark">
+                <img class="brand-logo" src="images/logo.jpg" alt="EM Beauty Center & Salon">
+                <div>
+                    <div class="brand-sub">EM Loyalty</div>
+                    <h1>Owner</h1>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <a href="cashier.html" class="btn">Open cashier screen</a>
+                <button id="logout" class="btn btn-ghost">Log out</button>
+            </div>
+        </header>
+
+        <div class="stack">
+            <!-- KPI Strip -->
+            <section class="grid-kpi" aria-label="Key metrics">
+                <article class="kpi-card highlight">
+                    <span class="kpi-label">Pending requests</span>
+                    <strong class="kpi-value" id="kpi-pending">0</strong>
+                    <span class="kpi-hint">Awaiting your approval</span>
+                </article>
+                <article class="kpi-card">
+                    <span class="kpi-label">Stamps issued</span>
+                    <strong class="kpi-value" id="kpi-stamps">0</strong>
+                    <span class="kpi-hint">Total approved visits</span>
+                </article>
+                <article class="kpi-card">
+                    <span class="kpi-label">Rewards redeemed</span>
+                    <strong class="kpi-value" id="kpi-redeemed">0</strong>
+                    <span class="kpi-hint">Claimed by customers</span>
+                </article>
+                <article class="kpi-card">
+                    <span class="kpi-label">Active cashiers</span>
+                    <strong class="kpi-value" id="kpi-cashiers">0</strong>
+                    <span class="kpi-hint" id="kpi-customers-hint">0 customers enrolled</span>
+                </article>
+            </section>
+
+            <!-- Approvals Queue + Staff Management -->
+            <div class="grid-2-equal">
+                <section class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2>Pending approvals</h2>
+                            <p class="card-sub">Approve to award 1 stamp, or reject the request.</p>
+                        </div>
+                        <span id="pending-count" class="badge badge-pending">0 pending</span>
+                    </div>
+                    <ul id="pending" class="list scroll"></ul>
+                </section>
+
+                <section class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2>Staff &amp; roles</h2>
+                            <p class="card-sub">Promote trusted members to cashier or revert access.</p>
+                        </div>
+                        <span id="staff-count" class="badge">0 users</span>
+                    </div>
+                    <input id="search" placeholder="Search name, email or role" aria-label="Search users">
+                    <ul id="users" class="list scroll"></ul>
+                </section>
+            </div>
+
+            <!-- Rewards & Milestones Overview -->
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <h2>Rewards &amp; milestones</h2>
+                        <p class="card-sub" id="settings-summary">Loading reward configuration…</p>
+                    </div>
+                    <span id="settings-badge" class="badge badge-gold">10 stamps / reward</span>
+                </div>
+                <div id="milestones" class="roadmap"></div>
+            </section>
+
+            <!-- Filterable Audit Log -->
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <h2>Audit log</h2>
+                        <p class="card-sub">Filter recent actions across visits, rewards, and role changes.</p>
+                    </div>
+                    <span id="audit-count" class="badge">0 events</span>
+                </div>
+                <div class="toolbar">
+                    <input id="audit-search" placeholder="Search actor, customer, or action" aria-label="Search audit log">
+                </div>
+                <div class="chips" id="audit-filters" role="group" aria-label="Filter audit log by action">
+                    <button type="button" class="chip active" data-filter="all">All</button>
+                    <button type="button" class="chip" data-filter="visit_requested">Requested</button>
+                    <button type="button" class="chip" data-filter="visit_approved">Approved</button>
+                    <button type="button" class="chip" data-filter="visit_rejected">Rejected</button>
+                    <button type="button" class="chip" data-filter="reward_redeemed">Redeemed</button>
+                    <button type="button" class="chip" data-filter="role_changed">Role changes</button>
+                </div>
+                <ul id="audit" class="list scroll"></ul>
+            </section>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
+    <script src="js/supabase.js"></script>
+    <script src="js/guard.js"></script>
+    <script src="js/tiers.js"></script>
+    <script src="js/owner.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>EM Loyalty | Cashier</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Jost:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <main class="container">
+        <header class="topbar">
+            <div class="brand-mark">
+                <img class="brand-logo" src="images/logo.jpg" alt="EM Beauty Center & Salon">
+                <div>
+                    <div class="brand-sub">EM Loyalty</div>
+                    <h1>Cashier</h1>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <a id="owner-link" href="owner.html" class="btn btn-ghost hidden">Owner view</a>
+                <button id="logout" class="btn btn-ghost">Log out</button>
+            </div>
+        </header>
+
+        <div class="stack">
+            <!-- Balanced 2-column workspace -->
+            <div class="grid-cashier">
+                <!-- Left Column: QR Scanner + Customer Search List -->
+                <div class="stack">
+                    <section class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2>Scan QR</h2>
+                                <p class="card-sub">Point the camera at a customer’s member QR code.</p>
+                            </div>
+                            <button id="scan" class="btn btn-sm">Start camera</button>
+                        </div>
+                        <div id="scanner-box" class="scanner-box">
+                            <div id="scanner-placeholder" class="scanner-placeholder">
+                                Camera is off. Click <strong>Start camera</strong> to scan a customer pass.
+                            </div>
+                            <div id="reader"></div>
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2>Choose customer</h2>
+                                <p class="card-sub">Search by name, phone number, or email.</p>
+                            </div>
+                            <span id="customer-count" class="badge">0</span>
+                        </div>
+                        <input id="search" placeholder="Search name, email or phone" aria-label="Search customers">
+                        <ul id="customers" class="list scroll"></ul>
+                    </section>
+                </div>
+
+                <!-- Right Column: Selected Customer Summary & Actions -->
+                <section class="card" id="selected-panel">
+                    <div class="card-header">
+                        <div>
+                            <h2>Customer summary</h2>
+                            <p class="card-sub">Send a visit request or redeem an earned reward.</p>
+                        </div>
+                        <span id="selected-badge" class="badge hidden">Bronze</span>
+                    </div>
+
+                    <div id="selected-empty" class="empty-state" style="padding:3rem 1rem;">
+                        Select a customer from the list or scan their QR code to view their loyalty card and send a request.
+                    </div>
+
+                    <div id="selected" class="stack hidden" style="gap:1rem">
+                        <div class="identity">
+                            <div id="selected-avatar" class="avatar">EM</div>
+                            <div class="identity-meta">
+                                <div class="identity-row">
+                                    <span id="name" class="identity-name"></span>
+                                </div>
+                                <small id="contact"></small>
+                            </div>
+                        </div>
+
+                        <div class="selected-summary">
+                            <div class="mini-stat">
+                                <strong id="stat-stamps">0</strong>
+                                <span>Stamps</span>
+                            </div>
+                            <div class="mini-stat">
+                                <strong id="stat-rewards">0</strong>
+                                <span>Rewards</span>
+                            </div>
+                            <div class="mini-stat">
+                                <strong id="stat-tier">Bronze</strong>
+                                <span>Tier</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="tier-progress-top" style="margin-bottom:.35rem">
+                                <span id="info"></span>
+                                <strong id="cycle-pct">0%</strong>
+                            </div>
+                            <div class="progress"><span id="selected-bar"></span></div>
+                        </div>
+
+                        <div id="pending-status" class="notice">
+                            <span id="pending-text">No pending visit request for this customer.</span>
+                            <span id="pending-pill" class="badge">Ready</span>
+                        </div>
+
+                        <div class="actions">
+                            <button id="send" class="btn">Send visit request</button>
+                            <button id="redeem" class="btn btn-ghost">Redeem reward</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Recent Shift / Session Actions -->
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <h2>Recent shift actions</h2>
+                        <p class="card-sub">Visit requests sent by you and rewards redeemed in this session.</p>
+                    </div>
+                    <span id="shift-count" class="badge">0 actions</span>
+                </div>
+                <ul id="shift-log" class="list scroll scroll-sm"></ul>
+            </section>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/supabase.js"></script>
+    <script src="js/guard.js"></script>
+    <script src="js/tiers.js"></script>
+    <script src="js/cashier.js"></script>
+</body>
+
+</html>

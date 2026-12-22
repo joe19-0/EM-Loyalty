@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>EM Loyalty | My card</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Jost:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <main class="container">
+        <header class="topbar">
+            <div class="brand-mark">
+                <img class="brand-logo" src="images/logo.jpg" alt="EM Beauty Center & Salon">
+                <div>
+                    <div class="brand-sub">EM Loyalty</div>
+                    <h1>My card</h1>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <button id="logout" class="btn btn-ghost">Log out</button>
+            </div>
+        </header>
+
+        <div class="stack">
+            <!-- Name Tag Hero -->
+            <section class="name-tag" aria-label="Member profile and tier">
+                <div class="identity">
+                    <div id="avatar" class="avatar">EM</div>
+                    <div class="identity-meta">
+                        <div class="identity-row">
+                            <span id="name" class="identity-name">Loading…</span>
+                            <span id="tier-badge" class="badge badge-bronze">Bronze</span>
+                        </div>
+                        <small id="member-sub">Preparing your loyalty card…</small>
+                    </div>
+                </div>
+                <div class="tier-progress-box">
+                    <div class="tier-progress-top">
+                        <span id="tier-next-label">Next tier progress</span>
+                        <strong id="tier-total-stamps">0 stamps</strong>
+                    </div>
+                    <div class="progress"><span id="tier-bar"></span></div>
+                    <small id="tier-hint"></small>
+                </div>
+            </section>
+
+            <!-- Stamp Card + QR Code -->
+            <div class="grid-2">
+                <section class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2>Digital stamp card</h2>
+                            <p class="card-sub" id="card-sub">Collect stamps on every visit to unlock your reward.</p>
+                        </div>
+                        <span id="reward-pill" class="badge badge-gold">0 rewards</span>
+                    </div>
+
+                    <div id="pending-notice" class="notice pending hidden">
+                        <span>You have a visit request waiting for owner approval.</span>
+                        <span class="badge badge-pending">Pending</span>
+                    </div>
+
+                    <div id="stamps" class="stamps"></div>
+
+                    <div>
+                        <div class="tier-progress-top" style="margin-bottom:.35rem">
+                            <span id="status"></span>
+                            <strong id="cycle-pct">0%</strong>
+                        </div>
+                        <div class="progress"><span id="bar"></span></div>
+                    </div>
+
+                    <div id="reward-banner" class="reward-banner">
+                        <div>
+                            <strong id="reward-banner-title">Keep collecting</strong>
+                            <small id="reward-banner-sub">Show your QR code at checkout to earn a stamp.</small>
+                        </div>
+                        <span id="reward-banner-badge" class="badge">Locked</span>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2>My QR code</h2>
+                            <p class="card-sub">Show this to the cashier when you visit.</p>
+                        </div>
+                    </div>
+                    <div class="qr-wrap">
+                        <div id="qr" class="qr"></div>
+                        <small id="qr-hint">Unique member pass linked to your account.</small>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Rewards Roadmap -->
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <h2>Rewards roadmap</h2>
+                        <p class="card-sub">Track every milestone and what unlocks as your stamps grow.</p>
+                    </div>
+                    <span id="roadmap-summary" class="badge badge-gold">Bronze Tier</span>
+                </div>
+                <div id="roadmap" class="roadmap"></div>
+            </section>
+
+            <!-- Recent Activity / Visit Log -->
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <h2>Recent activity</h2>
+                        <p class="card-sub">Your latest visits and approval statuses.</p>
+                    </div>
+                    <span id="visit-count" class="badge">0 visits</span>
+                </div>
+                <ul id="history" class="list scroll scroll-sm"></ul>
+            </section>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/supabase.js"></script>
+    <script src="js/guard.js"></script>
+    <script src="js/tiers.js"></script>
+    <script src="js/customer.js"></script>
+</body>
+
+</html>
