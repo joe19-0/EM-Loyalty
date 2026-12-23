@@ -1,9 +1,9 @@
 /* EM Loyalty: Cohesive once-per-load animation system */
 :root {
     --anim-ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --anim-dur: 0.85s;
-    --anim-dur-slow: 1s;
-    --anim-dur-fast: 0.45s;
+    --anim-dur: 1.5s;
+    --anim-dur-slow: 2s;
+    --anim-dur-fast: 1s;
 }
 
 /* ==================== Full-Page Entrance (once per load) ==================== */
