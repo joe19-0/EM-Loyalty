@@ -202,8 +202,73 @@ body[data-wait-ready].page-ready .topbar {
     }
 }
 
+/* ==================== Auth Page Entrance (index.html, once per load) ==================== */
+.auth-page .auth-brand .logo {
+    animation: authLogoEnter var(--anim-dur-slow) var(--anim-ease) 0.05s both;
+}
+
+.auth-page .auth-brand .brand-sub {
+    animation: authItemEnter var(--anim-dur) var(--anim-ease) 0.18s both;
+}
+
+.auth-page .auth-brand h1 {
+    animation: authItemEnter var(--anim-dur) var(--anim-ease) 0.28s both;
+}
+
+.auth-page .auth-brand .auth-sub {
+    animation: authItemEnter var(--anim-dur) var(--anim-ease) 0.38s both;
+}
+
+.auth-page .auth-card .tabs {
+    animation: authItemEnter var(--anim-dur) var(--anim-ease) 0.42s both;
+}
+
+.auth-page #auth-form > .field:nth-of-type(2) {
+    animation: authItemEnter var(--anim-dur) var(--anim-ease) 0.5s both;
+}
+
+.auth-page #auth-form > .field:nth-of-type(3) {
+    animation: authItemEnter var(--anim-dur) var(--anim-ease) 0.58s both;
+}
+
+.auth-page #auth-form .btn-block {
+    animation: authItemEnter var(--anim-dur) var(--anim-ease) 0.66s both;
+}
+
+@keyframes authLogoEnter {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.94);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes authItemEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 /* ==================== Reduced Motion Safety ==================== */
 @media (prefers-reduced-motion: reduce) {
+    .auth-page .auth-brand .logo,
+    .auth-page .auth-brand .brand-sub,
+    .auth-page .auth-brand h1,
+    .auth-page .auth-brand .auth-sub,
+    .auth-page .auth-card .tabs,
+    .auth-page #auth-form > .field,
+    .auth-page #auth-form .btn-block {
+        animation: none !important;
+    }
+
     body[data-wait-ready]:not(.page-ready) main,
     body[data-wait-ready]:not(.page-ready) .topbar,
     body[data-wait-ready]:not(.page-ready) .name-tag,
