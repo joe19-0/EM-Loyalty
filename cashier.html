@@ -5,13 +5,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>EM Loyalty | Cashier</title>
+    <link rel="shortcut icon" href="images/icon.png" type="image/x-icon">
+    <meta property="og:image" content="images/logo.jpg">
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Jost:wght@400;500&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
 </head>
 
-<body>
+<body data-wait-ready>
     <main class="container">
         <header class="topbar">
             <div class="brand-mark">
@@ -61,18 +64,19 @@
                     </section>
                 </div>
 
-                <!-- Right Column: Selected Customer Summary & Actions -->
+                <!-- Right Column: Selected Customer Summary & Rewards Catalog -->
                 <section class="card" id="selected-panel">
                     <div class="card-header">
                         <div>
                             <h2>Customer summary</h2>
-                            <p class="card-sub">Send a visit request or redeem an earned reward.</p>
+                            <p class="card-sub">Send a visit request or redeem a reward from the catalog.</p>
                         </div>
                         <span id="selected-badge" class="badge hidden">Bronze</span>
                     </div>
 
                     <div id="selected-empty" class="empty-state" style="padding:3rem 1rem;">
-                        Select a customer from the list or scan their QR code to view their loyalty card and send a request.
+                        Select a customer from the list or scan their QR code to view their stamps balance and redeem
+                        rewards.
                     </div>
 
                     <div id="selected" class="stack hidden" style="gap:1rem">
@@ -92,21 +96,13 @@
                                 <span>Stamps</span>
                             </div>
                             <div class="mini-stat">
-                                <strong id="stat-rewards">0</strong>
-                                <span>Rewards</span>
+                                <strong id="stat-visits">0</strong>
+                                <span>Visits</span>
                             </div>
                             <div class="mini-stat">
                                 <strong id="stat-tier">Bronze</strong>
-                                <span>Tier</span>
+                                <span>Rank</span>
                             </div>
-                        </div>
-
-                        <div>
-                            <div class="tier-progress-top" style="margin-bottom:.35rem">
-                                <span id="info"></span>
-                                <strong id="cycle-pct">0%</strong>
-                            </div>
-                            <div class="progress"><span id="selected-bar"></span></div>
                         </div>
 
                         <div id="pending-status" class="notice">
@@ -116,7 +112,14 @@
 
                         <div class="actions">
                             <button id="send" class="btn">Send visit request</button>
-                            <button id="redeem" class="btn btn-ghost">Redeem reward</button>
+                        </div>
+
+                        <div class="catalog-divider">
+                            <div class="card-header">
+                                <h3>Rewards catalog</h3>
+                                <span id="catalog-ready-badge" class="badge badge-gold">0 affordable</span>
+                            </div>
+                            <ul id="cashier-catalog" class="list scroll scroll-sm"></ul>
                         </div>
                     </div>
                 </section>
@@ -142,6 +145,7 @@
     <script src="js/supabase.js"></script>
     <script src="js/guard.js"></script>
     <script src="js/tiers.js"></script>
+    <script src="js/animations.js"></script>
     <script src="js/cashier.js"></script>
 </body>
 

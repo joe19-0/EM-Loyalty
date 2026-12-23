@@ -5,13 +5,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>EM Loyalty | Owner</title>
+    <link rel="shortcut icon" href="images/icon.png" type="image/x-icon">
+    <meta property="og:image" content="images/logo.jpg">
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Jost:wght@400;500&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
 </head>
 
-<body>
+<body data-wait-ready>
     <main class="container">
         <header class="topbar">
             <div class="brand-mark">
@@ -43,7 +46,7 @@
                 <article class="kpi-card">
                     <span class="kpi-label">Rewards redeemed</span>
                     <strong class="kpi-value" id="kpi-redeemed">0</strong>
-                    <span class="kpi-hint">Claimed by customers</span>
+                    <span class="kpi-hint">From rewards catalog</span>
                 </article>
                 <article class="kpi-card">
                     <span class="kpi-label">Active cashiers</span>
@@ -58,7 +61,7 @@
                     <div class="card-header">
                         <div>
                             <h2>Pending approvals</h2>
-                            <p class="card-sub">Approve to award 1 stamp, or reject the request.</p>
+                            <p class="card-sub">Approve to add +1 stamp and +1 lifetime visit.</p>
                         </div>
                         <span id="pending-count" class="badge badge-pending">0 pending</span>
                     </div>
@@ -78,14 +81,59 @@
                 </section>
             </div>
 
-            <!-- Rewards & Milestones Overview -->
+            <!-- Manage Rewards Catalog -->
             <section class="card">
                 <div class="card-header">
                     <div>
-                        <h2>Rewards &amp; milestones</h2>
-                        <p class="card-sub" id="settings-summary">Loading reward configuration…</p>
+                        <h2>Manage rewards catalog</h2>
+                        <p class="card-sub">Add, edit, hide, or remove rewards customers can redeem directly with
+                            stamps.</p>
                     </div>
-                    <span id="settings-badge" class="badge badge-gold">10 stamps / reward</span>
+                    <span id="catalog-count" class="badge badge-gold">0 rewards</span>
+                </div>
+
+                <form id="reward-form" class="catalog-form">
+                    <input type="hidden" id="reward-id">
+                    <div class="field span-2">
+                        <label for="reward-name">Reward name</label>
+                        <input id="reward-name" placeholder="e.g. Express Hand Massage" required>
+                    </div>
+                    <div class="field">
+                        <label for="reward-cost">Stamp cost</label>
+                        <input id="reward-cost" type="number" min="1" value="5" required>
+                    </div>
+                    <div class="field">
+                        <label for="reward-order">Sort order</label>
+                        <input id="reward-order" type="number" value="0">
+                    </div>
+                    <div class="field span-all">
+                        <label for="reward-desc">Description</label>
+                        <input id="reward-desc" placeholder="Short description shown to customers and cashiers">
+                    </div>
+                    <div class="span-all actions" style="justify-content:space-between">
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="reward-active" checked>
+                            Active (visible to customers &amp; cashiers)
+                        </label>
+                        <div class="actions">
+                            <button type="button" id="reward-cancel" class="btn btn-ghost btn-sm hidden">Cancel
+                                edit</button>
+                            <button type="submit" id="reward-save" class="btn btn-sm">Add reward</button>
+                        </div>
+                    </div>
+                </form>
+
+                <div id="owner-catalog" class="catalog-grid"></div>
+            </section>
+
+            <!-- Lifetime Rank Milestones Overview -->
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <h2>Lifetime rank milestones</h2>
+                        <p class="card-sub" id="settings-summary">Loading rank configuration…</p>
+                    </div>
+                    <span id="settings-badge" class="badge badge-gold">Based on total visits</span>
                 </div>
                 <div id="milestones" class="roadmap"></div>
             </section>
@@ -95,12 +143,14 @@
                 <div class="card-header">
                     <div>
                         <h2>Audit log</h2>
-                        <p class="card-sub">Filter recent actions across visits, rewards, and role changes.</p>
+                        <p class="card-sub">Filter recent actions across visits, catalog redemptions, and role changes.
+                        </p>
                     </div>
                     <span id="audit-count" class="badge">0 events</span>
                 </div>
                 <div class="toolbar">
-                    <input id="audit-search" placeholder="Search actor, customer, or action" aria-label="Search audit log">
+                    <input id="audit-search" placeholder="Search actor, customer, reward, or action"
+                        aria-label="Search audit log">
                 </div>
                 <div class="chips" id="audit-filters" role="group" aria-label="Filter audit log by action">
                     <button type="button" class="chip active" data-filter="all">All</button>
@@ -120,6 +170,7 @@
     <script src="js/supabase.js"></script>
     <script src="js/guard.js"></script>
     <script src="js/tiers.js"></script>
+    <script src="js/animations.js"></script>
     <script src="js/owner.js"></script>
 </body>
 

@@ -1,0 +1,244 @@
+/* EM Loyalty: Cohesive once-per-load animation system */
+:root {
+    --anim-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --anim-dur: 0.85s;
+    --anim-dur-slow: 1s;
+    --anim-dur-fast: 0.45s;
+}
+
+/* ==================== Full-Page Entrance (once per load) ==================== */
+body[data-wait-ready]:not(.page-ready) main {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+    animation: none;
+}
+
+body[data-wait-ready]:not(.page-ready) .topbar {
+    opacity: 0;
+    transform: translateY(-10px);
+    animation: none;
+}
+
+body[data-wait-ready]:not(.page-ready) .name-tag,
+body[data-wait-ready]:not(.page-ready) .card,
+body[data-wait-ready]:not(.page-ready) .kpi-card {
+    opacity: 0;
+    transform: translateY(14px);
+}
+
+main {
+    animation: pageEnter var(--anim-dur) var(--anim-ease) both;
+    will-change: opacity, transform;
+}
+
+.topbar {
+    animation: headerEnter var(--anim-dur) var(--anim-ease) both;
+}
+
+body[data-wait-ready].page-ready main {
+    animation: pageEnter var(--anim-dur) var(--anim-ease) both;
+}
+
+body[data-wait-ready].page-ready .topbar {
+    animation: headerEnter var(--anim-dur) var(--anim-ease) both;
+}
+
+/* Neutralize style.css's per-card auto-replay so IntersectionObserver controls reveals cleanly */
+.card,
+.kpi-card,
+.name-tag {
+    animation: none;
+}
+
+/* ==================== Scroll Reveal (IntersectionObserver, once) ==================== */
+.reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+        opacity var(--anim-dur-slow) var(--anim-ease),
+        transform var(--anim-dur-slow) var(--anim-ease),
+        border-color .3s var(--anim-ease),
+        box-shadow .3s var(--anim-ease);
+    will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    will-change: auto;
+}
+
+/* ==================== One-by-One Staggered Reveal ==================== */
+.stagger-item {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+    transition:
+        opacity var(--anim-dur) var(--anim-ease) var(--stagger-delay, 0ms),
+        transform var(--anim-dur) var(--anim-ease) var(--stagger-delay, 0ms),
+        border-color .3s var(--anim-ease),
+        box-shadow .3s var(--anim-ease),
+        background-color .3s var(--anim-ease);
+}
+
+.stagger-item.is-revealed {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition-delay: 0ms;
+}
+
+/* ==================== Micro-Interactions ==================== */
+.btn:active:not(:disabled),
+.chip:active:not(:disabled),
+.tab:active {
+    transform: scale(0.97);
+}
+
+.catalog-card,
+.kpi-card,
+.milestone {
+    transition:
+        transform var(--anim-dur-fast) var(--anim-ease),
+        border-color var(--anim-dur-fast) var(--anim-ease),
+        box-shadow var(--anim-dur-fast) var(--anim-ease);
+}
+
+.catalog-card:hover,
+.kpi-card:hover,
+.milestone:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.32), 0 0 18px rgba(197, 168, 128, 0.14);
+}
+
+.catalog-card.available:hover {
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34), 0 0 22px rgba(148, 199, 160, 0.18);
+}
+
+/* ==================== Smooth Progress Bars ==================== */
+.progress span {
+    transition: width 1s var(--anim-ease);
+}
+
+/* ==================== Realtime Value Update Pulse ==================== */
+.value-pulse {
+    animation: valuePulse 0.95s var(--anim-ease) 1;
+}
+
+/* ==================== Toast & Modal Polish ==================== */
+.toast {
+    animation: toastEnter 0.5s var(--anim-ease) both;
+}
+
+.modal-backdrop {
+    animation: backdropEnter 0.38s var(--anim-ease) both;
+}
+
+.modal {
+    animation: modalEnter 0.48s var(--anim-ease) both;
+}
+
+/* ==================== Keyframes ==================== */
+@keyframes pageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.99);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes headerEnter {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes valuePulse {
+    0% {
+        filter: brightness(1);
+        transform: scale(1);
+    }
+    35% {
+        filter: brightness(1.3);
+        transform: scale(1.06);
+        text-shadow: 0 0 16px rgba(197, 168, 128, 0.45);
+    }
+    100% {
+        filter: brightness(1);
+        transform: scale(1);
+    }
+}
+
+@keyframes toastEnter {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes backdropEnter {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes modalEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* ==================== Reduced Motion Safety ==================== */
+@media (prefers-reduced-motion: reduce) {
+    body[data-wait-ready]:not(.page-ready) main,
+    body[data-wait-ready]:not(.page-ready) .topbar,
+    body[data-wait-ready]:not(.page-ready) .name-tag,
+    body[data-wait-ready]:not(.page-ready) .card,
+    body[data-wait-ready]:not(.page-ready) .kpi-card {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    main,
+    .topbar,
+    .toast,
+    .modal-backdrop,
+    .modal,
+    .value-pulse {
+        animation: none !important;
+    }
+
+    .reveal,
+    .stagger-item {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+        will-change: auto !important;
+    }
+
+    .progress span {
+        transition: none !important;
+    }
+
+    .btn:active:not(:disabled),
+    .chip:active:not(:disabled),
+    .catalog-card:hover,
+    .kpi-card:hover,
+    .milestone:hover {
+        transform: none !important;
+    }
+}

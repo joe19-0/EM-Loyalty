@@ -5,10 +5,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EM Loyalty | Log in</title>
+  <link rel="shortcut icon" href="images/icon.png" type="image/x-icon">
+  <meta property="og:image" content="images/logo.jpg">
+
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Jost:wght@400;500&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
 </head>
 
 <body class="auth-page">
@@ -34,8 +38,8 @@
           <div class="field">
             <label for="phone">Mobile number</label>
             <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national"
-              pattern="01[0125][0-9]{8}" maxlength="11" placeholder="01012345678" title="11-digit Egyptian mobile number"
-              disabled>
+              pattern="01[0125][0-9]{8}" maxlength="11" placeholder="01012345678"
+              title="11-digit Egyptian mobile number" disabled>
           </div>
         </div>
         <div class="field">
@@ -55,6 +59,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/supabase.js"></script>
+  <script src="js/animations.js"></script>
   <script src="js/auth.js"></script>
 </body>
 

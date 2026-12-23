@@ -5,13 +5,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>EM Loyalty | My card</title>
+    <link rel="shortcut icon" href="images/icon.png" type="image/x-icon">
+    <meta property="og:image" content="images/logo.jpg">
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Jost:wght@400;500&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
 </head>
 
-<body>
+<body data-wait-ready>
     <main class="container">
         <header class="topbar">
             <div class="brand-mark">
@@ -42,22 +45,23 @@
                 <div class="tier-progress-box">
                     <div class="tier-progress-top">
                         <span id="tier-next-label">Next tier progress</span>
-                        <strong id="tier-total-stamps">0 stamps</strong>
+                        <strong id="tier-total-stamps">0 visits</strong>
                     </div>
                     <div class="progress"><span id="tier-bar"></span></div>
                     <small id="tier-hint"></small>
                 </div>
             </section>
 
-            <!-- Stamp Card + QR Code -->
+            <!-- Spendable Stamps + QR Code -->
             <div class="grid-2">
                 <section class="card">
                     <div class="card-header">
                         <div>
-                            <h2>Digital stamp card</h2>
-                            <p class="card-sub" id="card-sub">Collect stamps on every visit to unlock your reward.</p>
+                            <h2>Stamps balance</h2>
+                            <p class="card-sub" id="card-sub">Collect stamps on every approved visit to spend in the
+                                catalog.</p>
                         </div>
-                        <span id="reward-pill" class="badge badge-gold">0 rewards</span>
+                        <span id="reward-pill" class="badge badge-gold">0 stamps</span>
                     </div>
 
                     <div id="pending-notice" class="notice pending hidden">
@@ -98,12 +102,25 @@
                 </section>
             </div>
 
-            <!-- Rewards Roadmap -->
+            <!-- Rewards Catalog -->
             <section class="card">
                 <div class="card-header">
                     <div>
-                        <h2>Rewards roadmap</h2>
-                        <p class="card-sub">Track every milestone and what unlocks as your stamps grow.</p>
+                        <h2>Rewards catalog</h2>
+                        <p class="card-sub">Redeem any reward with your spendable stamps. Your lifetime rank never
+                            decreases.</p>
+                    </div>
+                    <span id="catalog-summary" class="badge badge-gold">0 available</span>
+                </div>
+                <div id="catalog" class="catalog-grid"></div>
+            </section>
+
+            <!-- Lifetime Rank Roadmap -->
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <h2>Lifetime rank roadmap</h2>
+                        <p class="card-sub">Rank grows strictly with total approved visits.</p>
                     </div>
                     <span id="roadmap-summary" class="badge badge-gold">Bronze Tier</span>
                 </div>
@@ -130,6 +147,7 @@
     <script src="js/supabase.js"></script>
     <script src="js/guard.js"></script>
     <script src="js/tiers.js"></script>
+    <script src="js/animations.js"></script>
     <script src="js/customer.js"></script>
 </body>
 

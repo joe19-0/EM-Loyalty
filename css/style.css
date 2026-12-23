@@ -1051,6 +1051,147 @@ input:focus, select:focus {
     box-shadow: 0 6px 18px rgba(229, 139, 128, .28);
 }
 
+/* ==================== Rewards Catalog ==================== */
+.catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    gap: .95rem;
+}
+
+.catalog-card {
+    padding: 1rem 1.05rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--bg-deep);
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+    transition: border-color var(--t) var(--ease), transform var(--t) var(--ease), box-shadow var(--t) var(--ease);
+}
+
+.catalog-card:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-1px);
+}
+
+.catalog-card.available {
+    border-color: rgba(148, 199, 160, .42);
+    background: linear-gradient(180deg, rgba(148, 199, 160, .07) 0%, var(--bg-deep) 100%);
+    box-shadow: 0 0 18px rgba(148, 199, 160, .08);
+}
+
+.catalog-card.inactive {
+    opacity: .68;
+}
+
+.catalog-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: .5rem;
+}
+
+.catalog-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.22rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--text);
+}
+
+.catalog-desc {
+    font-size: 0.86rem;
+    color: var(--muted);
+    line-height: 1.4;
+}
+
+.catalog-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+    font-size: 0.82rem;
+    color: var(--silver);
+    margin-top: auto;
+}
+
+.catalog-cost {
+    font-weight: 500;
+    color: var(--gold);
+}
+
+.catalog-form {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .7rem;
+    padding: 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-deep);
+    border: 1px solid var(--line);
+}
+
+.catalog-form .field {
+    margin-top: 0;
+}
+
+.catalog-form .span-2 {
+    grid-column: span 2;
+}
+
+.catalog-form .span-all {
+    grid-column: 1 / -1;
+}
+
+.checkbox-row {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    color: var(--silver);
+    font-size: 0.9rem;
+    cursor: pointer;
+    user-select: none;
+    margin: 0;
+}
+
+.checkbox-row input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--gold);
+    cursor: pointer;
+}
+
+.catalog-divider {
+    border-top: 1px solid var(--line);
+    padding-top: .85rem;
+    margin-top: .25rem;
+    display: flex;
+    flex-direction: column;
+    gap: .65rem;
+}
+
+.catalog-divider h3 {
+    font-size: 1.15rem;
+    color: var(--silver2);
+}
+
+@media (max-width: 760px) {
+    .catalog-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .catalog-form .span-2 {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 520px) {
+    .catalog-form {
+        grid-template-columns: 1fr;
+    }
+    .catalog-form .span-2 {
+        grid-column: auto;
+    }
+}
+
 /* ==================== Custom Confirm Modal ==================== */
 .modal-backdrop {
     position: fixed;
