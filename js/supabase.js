@@ -29,11 +29,14 @@ async function logout() {
 const esc = (text) => String(text ?? '').replace(/[&<>"']/g,
     (c) => `&#${c.charCodeAt(0)};`);
 
+let _toastTimer = null;
 function toast(text) {
+    document.querySelectorAll('.toast').forEach((n) => n.remove());
+    clearTimeout(_toastTimer);
     const el = document.createElement('div');
     el.className = 'toast';
     el.setAttribute('role', 'status');
     el.textContent = text;
     document.body.appendChild(el);
-    setTimeout(() => el.remove(), 3500);
+    _toastTimer = setTimeout(() => el.remove(), 3500);
 }

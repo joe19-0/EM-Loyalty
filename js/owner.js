@@ -5,6 +5,18 @@
     let catalog = [];
     let auditLog = [];
     let auditFilter = 'all';
+    let loadTimer = null;
+    let isLoading = false;
+    let reloadQueued = false;
+    let searchTimer = null;
+    let auditSearchTimer = null;
+
+    function scheduleLoad() {
+        clearTimeout(loadTimer);
+        loadTimer = setTimeout(() => {
+            load().catch(() => { /* toast already shown by run() */ });
+        }, 120);
+    }
 
     const rawNameOf = (id) => {
         if (!id) return 'Catalog';
@@ -162,70 +174,84 @@
     }
 
     async function load() {
-        const [people, pending, settings, catalogRows, allVisits, log] = await Promise.all([
-            run(sb.from('profiles')
-                .select('id, email, full_name, phone, role, stamps, total_visits, rewards')
-                .order('full_name')),
-            run(sb.from('visit_requests').select('*').eq('status', 'pending').order('created_at')),
-            run(sb.from('settings').select('*').eq('id', 1).maybeSingle()),
-            run(sb.from('rewards_catalog')
-                .select('id, name, description, cost_stamps, is_active, sort_order')
-                .order('sort_order', { ascending: true })
-                .order('cost_stamps', { ascending: true })),
-            run(sb.from('visit_requests').select('status')),
-            run(sb.from('audit_log').select('*').order('id', { ascending: false }).limit(200)),
-        ]);
-
-        users = people || [];
-        catalog = catalogRows || [];
-        auditLog = log || [];
-
-        const approvedCount = (allVisits || []).filter((v) => v.status === 'approved').length;
-        const redeemedCount = auditLog.filter((a) => a.action === 'reward_redeemed').length;
-        const cashierCount = users.filter((u) => u.role === 'cashier').length;
-        const customerCount = users.filter((u) => u.role === 'customer').length;
-
-        // KPI Strip
-        $('kpi-pending').textContent = String((pending || []).length);
-        $('kpi-stamps').textContent = String(approvedCount);
-        $('kpi-redeemed').textContent = String(redeemedCount);
-        $('kpi-cashiers').textContent = String(cashierCount);
-        $('kpi-customers-hint').textContent = `${customerCount} customer${customerCount === 1 ? '' : 's'} enrolled`;
-        if (window.pulseOnChange) {
-            pulseOnChange($('kpi-pending'), (pending || []).length);
-            pulseOnChange($('kpi-stamps'), approvedCount);
-            pulseOnChange($('kpi-redeemed'), redeemedCount);
-            pulseOnChange($('kpi-cashiers'), cashierCount);
+        if (isLoading) {
+            reloadQueued = true;
+            return;
         }
+        isLoading = true;
+        try {
+            const [people, settings, catalogRows, allVisits, log] = await Promise.all([
+                run(sb.from('profiles')
+                    .select('id, email, full_name, phone, role, stamps, total_visits, rewards')
+                    .order('full_name')),
+                run(sb.from('settings').select('*').eq('id', 1).maybeSingle()),
+                run(sb.from('rewards_catalog')
+                    .select('id, name, description, cost_stamps, is_active, sort_order')
+                    .order('sort_order', { ascending: true })
+                    .order('cost_stamps', { ascending: true })),
+                run(sb.from('visit_requests').select('*').order('created_at', { ascending: true })),
+                run(sb.from('audit_log').select('*').order('id', { ascending: false }).limit(200)),
+            ]);
 
-        // Pending Approvals Queue
-        $('pending-count').textContent = `${(pending || []).length} pending`;
-        $('pending-count').className = `badge ${(pending || []).length > 0 ? 'badge-pending' : 'badge-success'}`;
-        $('pending').innerHTML = (pending || []).map((v) => {
-            const custName = rawNameOf(v.customer_id);
-            return `
-                <li>
-                    <div class="list-item-main">
-                        <div class="avatar avatar-sm tier-gold">${esc(getInitials(custName))}</div>
-                        <div class="list-item-text">
-                            <div class="list-item-title">${esc(custName)}</div>
-                            <small>By ${nameOf(v.cashier_id)} • ${esc(when(v.created_at))}</small>
+            users = people || [];
+            catalog = catalogRows || [];
+            auditLog = log || [];
+            const visits = allVisits || [];
+            const pending = visits.filter((v) => v.status === 'pending');
+
+            const approvedCount = visits.filter((v) => v.status === 'approved').length;
+            const redeemedCount = auditLog.filter((a) => a.action === 'reward_redeemed').length;
+            const cashierCount = users.filter((u) => u.role === 'cashier').length;
+            const customerCount = users.filter((u) => u.role === 'customer').length;
+
+            // KPI Strip
+            $('kpi-pending').textContent = String(pending.length);
+            $('kpi-stamps').textContent = String(approvedCount);
+            $('kpi-redeemed').textContent = String(redeemedCount);
+            $('kpi-cashiers').textContent = String(cashierCount);
+            $('kpi-customers-hint').textContent = `${customerCount} customer${customerCount === 1 ? '' : 's'} enrolled`;
+            if (window.pulseOnChange) {
+                pulseOnChange($('kpi-pending'), pending.length);
+                pulseOnChange($('kpi-stamps'), approvedCount);
+                pulseOnChange($('kpi-redeemed'), redeemedCount);
+                pulseOnChange($('kpi-cashiers'), cashierCount);
+            }
+
+            // Pending Approvals Queue
+            $('pending-count').textContent = `${pending.length} pending`;
+            $('pending-count').className = `badge ${pending.length > 0 ? 'badge-pending' : 'badge-success'}`;
+            $('pending').innerHTML = pending.map((v) => {
+                const custName = rawNameOf(v.customer_id);
+                return `
+                    <li>
+                        <div class="list-item-main">
+                            <div class="avatar avatar-sm tier-gold">${esc(getInitials(custName))}</div>
+                            <div class="list-item-text">
+                                <div class="list-item-title">${esc(custName)}</div>
+                                <small>By ${nameOf(v.cashier_id)} • ${esc(when(v.created_at))}</small>
+                            </div>
                         </div>
-                    </div>
-                    <span class="actions">
-                        <button class="btn btn-sm" data-id="${v.id}" data-ok="1">Approve</button>
-                        <button class="btn btn-sm btn-danger" data-id="${v.id}" data-ok="0">Reject</button>
-                    </span>
-                </li>`;
-        }).join('') || '<li class="empty-state">All caught up — no pending visit requests.</li>';
-        if (window.revealStagger) revealStagger($('pending'), 'li', 'owner-pending');
+                        <span class="actions">
+                            <button class="btn btn-sm" data-id="${v.id}" data-ok="1">Approve</button>
+                            <button class="btn btn-sm btn-danger" data-id="${v.id}" data-ok="0">Reject</button>
+                        </span>
+                    </li>`;
+            }).join('') || '<li class="empty-state">All caught up — no pending visit requests.</li>';
+            if (window.revealStagger) revealStagger($('pending'), 'li', 'owner-pending');
 
-        renderUsers();
-        renderCatalog();
-        renderMilestones(settings);
-        renderAudit();
-        if (!$('reward-id').value && !$('reward-name').value) {
-            $('reward-order').value = String(catalog.length + 1);
+            renderUsers();
+            renderCatalog();
+            renderMilestones(settings);
+            renderAudit();
+            if (!$('reward-id').value && !$('reward-name').value) {
+                $('reward-order').value = String(catalog.length + 1);
+            }
+        } finally {
+            isLoading = false;
+            if (reloadQueued) {
+                reloadQueued = false;
+                scheduleLoad();
+            }
         }
     }
 
@@ -237,8 +263,10 @@
             const approve = b.dataset.ok === '1';
             await run(sb.rpc('decide_visit_request', { p_request: Number(b.dataset.id), p_approve: approve }));
             toast(approve ? 'Visit approved — +1 stamp & visit added' : 'Visit rejected');
+        } catch {
+            /* toast already shown by run() */
         } finally {
-            load();
+            scheduleLoad();
         }
     };
 
@@ -260,8 +288,10 @@
         try {
             await run(sb.rpc('set_user_role', { p_user: b.dataset.id, p_role: targetRole }));
             toast(promoting ? 'Promoted to cashier' : 'Cashier access removed');
+        } catch {
+            /* toast already shown by run() */
         } finally {
-            load();
+            scheduleLoad();
         }
     };
 
@@ -281,7 +311,9 @@
             }));
             toast(idVal ? 'Reward updated' : 'Reward added');
             resetRewardForm();
-            await load();
+            scheduleLoad();
+        } catch {
+            /* toast already shown by run() */
         } finally {
             saveBtn.disabled = false;
         }
@@ -321,8 +353,10 @@
                     p_sort_order: Number(r.sort_order) || 0
                 }));
                 toast(r.is_active ? 'Reward hidden' : 'Reward activated');
+            } catch {
+                /* toast already shown by run() */
             } finally {
-                load();
+                scheduleLoad();
             }
             return;
         }
@@ -343,8 +377,10 @@
                 await run(sb.rpc('delete_reward', { p_id: Number(r.id) }));
                 toast('Reward deleted');
                 if ($('reward-id').value === String(r.id)) resetRewardForm();
+            } catch {
+                /* toast already shown by run() */
             } finally {
-                load();
+                scheduleLoad();
             }
         }
     };
@@ -357,16 +393,24 @@
         renderAudit();
     };
 
-    $('search').oninput = renderUsers;
-    $('audit-search').oninput = renderAudit;
+    $('search').oninput = () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(renderUsers, 80);
+    };
+    $('audit-search').oninput = () => {
+        clearTimeout(auditSearchTimer);
+        auditSearchTimer = setTimeout(renderAudit, 80);
+    };
 
-    sb.channel('owner')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'visit_requests' }, load)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, load)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'rewards_catalog' }, load)
+    const channel = sb.channel('owner')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'visit_requests' }, scheduleLoad)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, scheduleLoad)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'rewards_catalog' }, scheduleLoad)
         .subscribe();
 
-    load().finally(() => {
+    window.addEventListener('pagehide', () => sb.removeChannel(channel), { once: true });
+
+    load().catch(() => { /* toast already shown by run() */ }).finally(() => {
         if (window.markPageReady) markPageReady();
     });
 })();

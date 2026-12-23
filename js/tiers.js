@@ -28,7 +28,7 @@ function getMilestones(stampsRequired = 10, rewardName = 'Free reward') {
             badgeClass: 'badge-silver',
             avatarClass: 'tier-silver',
             min: silverMin,
-            reward: `Halfway perk — complimentary mini touch-up at ${silverMin} stamps`
+            reward: `Unlocked at ${silverMin} lifetime visits — priority perks & mini touch-ups`
         },
         {
             key: 'gold',
@@ -36,7 +36,7 @@ function getMilestones(stampsRequired = 10, rewardName = 'Free reward') {
             badgeClass: 'badge-gold',
             avatarClass: 'tier-gold',
             min: goldMin,
-            reward: `${rewardName} unlocked (${goldMin} stamps completed)`
+            reward: `Unlocked at ${goldMin} lifetime visits — exclusive member rewards`
         },
         {
             key: 'vip',
@@ -44,7 +44,7 @@ function getMilestones(stampsRequired = 10, rewardName = 'Free reward') {
             badgeClass: 'badge-vip',
             avatarClass: 'tier-vip',
             min: vipMin,
-            reward: `Priority booking, bonus gifts & ongoing ${rewardName} rewards`
+            reward: `Unlocked at ${vipMin} lifetime visits — priority booking & VIP gifts`
         }
     ];
 }
@@ -94,6 +94,7 @@ function askConfirm({
     danger = false
 } = {}) {
     return new Promise((resolve) => {
+        if (document.querySelector('.modal-backdrop')) return resolve(false);
         const overlay = document.createElement('div');
         overlay.className = 'modal-backdrop';
         overlay.setAttribute('role', 'dialog');

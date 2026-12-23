@@ -12,7 +12,8 @@ async function guard(...roles) {
     if (error) { toast(error.message); return null; }
     if (!me || !PAGES[me.role]) { await signOutClean(); return null; }
     if (!roles.includes(me.role)) { location.replace(PAGES[me.role]); return null; }
-    document.getElementById('logout').onclick = logout;
+    const logoutBtn = document.getElementById('logout');
+    if (logoutBtn) logoutBtn.onclick = logout;
     return me;
 }
 

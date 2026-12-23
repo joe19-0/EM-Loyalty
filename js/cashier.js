@@ -13,6 +13,17 @@
     let settings = { stamps_required: 5, reward_name: 'Free reward' };
     let chosen = null;
     let scanner = null;
+    let loadTimer = null;
+    let isLoading = false;
+    let reloadQueued = false;
+    let searchTimer = null;
+
+    function scheduleLoad() {
+        clearTimeout(loadTimer);
+        loadTimer = setTimeout(() => {
+            load().catch(() => { /* toast already shown by run() */ });
+        }, 120);
+    }
 
     function getSessionRedemptions() {
         try {
@@ -191,35 +202,54 @@
     }
 
     async function load() {
-        const [custRows, settingsRow, catalogRows, visitRows] = await Promise.all([
-            run(sb.from('profiles')
-                .select('id, email, full_name, phone, role, stamps, total_visits, rewards')
-                .eq('role', 'customer')
-                .order('full_name')),
-            run(sb.from('settings').select('*').eq('id', 1).maybeSingle()),
-            run(sb.from('rewards_catalog')
-                .select('id, name, description, cost_stamps, is_active, sort_order')
-                .eq('is_active', true)
-                .order('sort_order', { ascending: true })
-                .order('cost_stamps', { ascending: true })),
-            run(sb.from('visit_requests').select('*').eq('cashier_id', me.id)
-                .order('created_at', { ascending: false }).limit(30)),
-        ]);
-        customers = custRows || [];
-        if (settingsRow) settings = settingsRow;
-        catalog = catalogRows || [];
-        myVisits = visitRows || [];
-        if (chosen) {
-            chosen = customers.find((c) => c.id === chosen.id) || null;
+        if (isLoading) {
+            reloadQueued = true;
+            return;
         }
-        renderCustomers();
-        renderSelected();
-        renderShiftLog();
+        isLoading = true;
+        try {
+            const [custRows, settingsRow, catalogRows, visitRows] = await Promise.all([
+                run(sb.from('profiles')
+                    .select('id, email, full_name, phone, role, stamps, total_visits, rewards')
+                    .eq('role', 'customer')
+                    .order('full_name')),
+                run(sb.from('settings').select('*').eq('id', 1).maybeSingle()),
+                run(sb.from('rewards_catalog')
+                    .select('id, name, description, cost_stamps, is_active, sort_order')
+                    .eq('is_active', true)
+                    .order('sort_order', { ascending: true })
+                    .order('cost_stamps', { ascending: true })),
+                run(sb.from('visit_requests').select('*').eq('cashier_id', me.id)
+                    .order('created_at', { ascending: false }).limit(30)),
+            ]);
+            customers = custRows || [];
+            if (settingsRow) settings = settingsRow;
+            catalog = catalogRows || [];
+            myVisits = visitRows || [];
+            if (chosen) {
+                chosen = customers.find((c) => c.id === chosen.id) || null;
+            }
+            renderCustomers();
+            renderSelected();
+            renderShiftLog();
+        } finally {
+            isLoading = false;
+            if (reloadQueued) {
+                reloadQueued = false;
+                scheduleLoad();
+            }
+        }
     }
 
-    async function select(id) {
-        await load();
-        chosen = customers.find((c) => c.id === id) || null;
+    async function select(id, forceRefresh = false) {
+        const cleanId = String(id || '').trim();
+        if (!cleanId) return;
+        let found = customers.find((c) => c.id === cleanId) || null;
+        if (!found || forceRefresh) {
+            await load().catch(() => {});
+            found = customers.find((c) => c.id === cleanId) || null;
+        }
+        chosen = found;
         if (!chosen) return toast('Customer not found');
         renderCustomers();
         renderSelected();
@@ -249,7 +279,7 @@
             await reader.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, async (text) => {
                 if (!scanner) return;
                 await stopScan();
-                select(text.trim());
+                select(text.trim(), true);
             });
             scanner = reader;
             $('scan').textContent = 'Stop camera';
@@ -262,7 +292,10 @@
         }
     };
 
-    $('search').oninput = renderCustomers;
+    $('search').oninput = () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(renderCustomers, 80);
+    };
     $('customers').onclick = (e) => {
         const btn = e.target.closest('button[data-id]');
         if (btn) select(btn.dataset.id);
@@ -307,13 +340,18 @@
         }
     };
 
-    sb.channel('cashier')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'visit_requests' }, load)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, load)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'rewards_catalog' }, load)
+    const channel = sb.channel('cashier')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'visit_requests' }, scheduleLoad)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, scheduleLoad)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'rewards_catalog' }, scheduleLoad)
         .subscribe();
 
-    load().finally(() => {
+    window.addEventListener('pagehide', () => {
+        stopScan();
+        sb.removeChannel(channel);
+    }, { once: true });
+
+    load().catch(() => { /* toast already shown by run() */ }).finally(() => {
         if (window.markPageReady) markPageReady();
     });
 })();

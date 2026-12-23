@@ -19,6 +19,13 @@ create table if not exists public.profiles (
   created_at   timestamptz not null default now()
 );
 
+-- Enforce valid Egyptian mobile numbers (11 digits starting with 010/011/012/015)
+alter table public.profiles
+  drop constraint if exists profiles_phone_eg_check;
+alter table public.profiles
+  add constraint profiles_phone_eg_check
+  check (phone is null or phone ~ '^01[0125][0-9]{8}$');
+
 -- Allow multiple NULL/empty phones, enforce uniqueness on real mobile numbers
 create unique index if not exists profiles_phone_unique
   on public.profiles (phone)

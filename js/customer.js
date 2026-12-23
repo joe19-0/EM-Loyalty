@@ -3,7 +3,24 @@
     if (!me) return;
     new QRCode($('qr'), { text: me.id, width: 196, height: 196 });
 
+    let loadTimer = null;
+    let isLoading = false;
+    let reloadQueued = false;
+
+    async function scheduleLoad() {
+        clearTimeout(loadTimer);
+        loadTimer = setTimeout(() => {
+            load().catch(() => { /* toast already shown by run() */ });
+        }, 120);
+    }
+
     async function load() {
+        if (isLoading) {
+            reloadQueued = true;
+            return;
+        }
+        isLoading = true;
+        try {
         const [p, s, catalog, visits] = await Promise.all([
             run(sb.from('profiles')
                 .select('id, email, full_name, phone, role, stamps, total_visits, rewards')
@@ -154,14 +171,24 @@
             </li>`).join('')
             || '<li class="empty-state">No visits yet. Show your QR code on your next visit to earn your first stamp.</li>';
         if (window.revealStagger) revealStagger($('history'), 'li', 'customer-history');
+        } finally {
+            isLoading = false;
+            if (reloadQueued) {
+                reloadQueued = false;
+                scheduleLoad();
+            }
+        }
     }
 
-    sb.channel('me')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles', filter: `id=eq.${me.id}` }, load)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'visit_requests', filter: `customer_id=eq.${me.id}` }, load)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'rewards_catalog' }, load)
+    const channel = sb.channel('me')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles', filter: `id=eq.${me.id}` }, scheduleLoad)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'visit_requests', filter: `customer_id=eq.${me.id}` }, scheduleLoad)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'rewards_catalog' }, scheduleLoad)
         .subscribe();
-    load().finally(() => {
+
+    window.addEventListener('pagehide', () => sb.removeChannel(channel), { once: true });
+
+    load().catch(() => { /* toast already shown by run() */ }).finally(() => {
         if (window.markPageReady) markPageReady();
     });
 })();
