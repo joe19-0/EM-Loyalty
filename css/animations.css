@@ -223,11 +223,11 @@ body[data-wait-ready].page-ready .topbar {
     animation: authItemEnter var(--anim-dur) var(--anim-ease) 0.42s both;
 }
 
-.auth-page #auth-form > .field:nth-of-type(2) {
+.auth-page #auth-form > .field:nth-child(1) {
     animation: authItemEnter var(--anim-dur) var(--anim-ease) 0.5s both;
 }
 
-.auth-page #auth-form > .field:nth-of-type(3) {
+.auth-page #auth-form > .field:nth-child(3) {
     animation: authItemEnter var(--anim-dur) var(--anim-ease) 0.58s both;
 }
 

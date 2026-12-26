@@ -76,7 +76,7 @@
                                 <span>${esc(displayName)}</span>
                                 <span class="badge ${tier.current.badgeClass}">${esc(tier.current.name)}</span>
                             </div>
-                            <small>${esc(c.phone || c.email || '')} • ${c.stamps} stamps • ${visits} visits</small>
+                            <small>${esc(c.phone || (c.email && !c.email.endsWith('@emloyalty.local') ? c.email : '') || 'Member')} • ${c.stamps} stamps • ${visits} visits</small>
                         </div>
                     </div>
                     <button class="btn btn-sm ${isSelected ? '' : 'btn-ghost'}" data-id="${c.id}">
@@ -105,7 +105,8 @@
         $('selected-badge').textContent = tier.current.name;
         $('selected-badge').className = `badge ${tier.current.badgeClass}`;
         $('name').textContent = displayName;
-        $('contact').textContent = [chosen.phone, chosen.email].filter(Boolean).join(' • ') || 'No contact info';
+        const displayEmail = chosen.email && !chosen.email.endsWith('@emloyalty.local') ? chosen.email : '';
+        $('contact').textContent = [chosen.phone, displayEmail].filter(Boolean).join(' • ') || 'No contact info';
 
         $('stat-stamps').textContent = String(currentStamps);
         $('stat-visits').textContent = String(totalVisits);

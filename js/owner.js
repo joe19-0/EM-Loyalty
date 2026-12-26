@@ -83,7 +83,7 @@
                                 <span>${esc(displayName)}</span>
                                 <span class="badge ${isCashier ? 'badge-gold' : ''}">${esc(u.role)}</span>
                             </div>
-                            <small>${esc(u.email || '')}${u.role === 'customer' ? ` • ${u.stamps} stamps • ${visits} visits` : ''}</small>
+                            <small>${esc(u.phone || (u.email && !u.email.endsWith('@emloyalty.local') ? u.email : '') || u.role)}${u.role === 'customer' ? ` • ${u.stamps} stamps • ${visits} visits` : ''}</small>
                         </div>
                     </div>
                     <button class="btn btn-sm ${isCashier ? 'btn-danger' : 'btn-ghost'}"

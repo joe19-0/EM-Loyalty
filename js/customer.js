@@ -54,7 +54,8 @@
         $('avatar').textContent = getInitials(displayName);
         $('avatar').className = `avatar ${tier.current.avatarClass}`;
         $('name').textContent = displayName;
-        $('member-sub').textContent = [p.phone, p.email].filter(Boolean).join(' • ') || 'EM Loyalty Member';
+        const displayEmail = p.email && !p.email.endsWith('@emloyalty.local') ? p.email : '';
+        $('member-sub').textContent = [p.phone, displayEmail].filter(Boolean).join(' • ') || 'EM Loyalty Member';
         $('tier-badge').textContent = tier.current.name;
         $('tier-badge').className = `badge ${tier.current.badgeClass}`;
         $('tier-total-stamps').textContent = `${totalVisits} lifetime visit${totalVisits === 1 ? '' : 's'}`;

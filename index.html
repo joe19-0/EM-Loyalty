@@ -30,28 +30,25 @@
         <button type="button" class="tab" data-mode="signup" role="tab">Sign up</button>
       </div>
       <form id="auth-form">
-        <div id="name-box" class="hidden auth-fields">
-          <div class="field">
-            <label for="full_name">Full name</label>
-            <input id="full_name" name="full_name" placeholder="Your full name" autocomplete="name">
-          </div>
+        <div class="field">
+          <label for="username">Username / Full name</label>
+          <input id="username" name="username" placeholder="e.g. Sara Ahmed" autocomplete="username" minlength="2"
+            required>
+        </div>
+        <div id="phone-box" class="hidden auth-fields">
           <div class="field">
             <label for="phone">Mobile number</label>
             <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national"
               pattern="01[0125][0-9]{8}" maxlength="11" placeholder="01012345678"
-              title="11-digit Egyptian mobile number" disabled>
+              title="11-digit Egyptian mobile number starting with 010, 011, 012, or 015" disabled>
           </div>
-        </div>
-        <div class="field">
-          <label for="email">Email</label>
-          <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
         </div>
         <div class="field">
           <label for="password">Password</label>
           <input id="password" name="password" type="password" minlength="6" placeholder="At least 6 characters"
             autocomplete="current-password" required>
         </div>
-        <button id="submit" class="btn btn-block">Log in</button>
+        <button id="submit" type="submit" class="btn btn-block">Log in</button>
         <p id="message" class="message" aria-live="polite"></p>
       </form>
     </section>

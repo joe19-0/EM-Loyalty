@@ -1,5 +1,5 @@
 -- ============================================================================
--- EM Loyalty: Complete Standalone Database Setup (Direct Stamps Rewards Catalog)
+-- EM Loyalty: Complete Standalone Database Setup (Username Auth + Direct Stamps Catalog)
 -- Paste this ENTIRE file into the SQL Editor of a brand-new Supabase project
 -- and run it once. Safe and self-contained.
 -- ============================================================================
@@ -8,9 +8,10 @@
 
 create table if not exists public.profiles (
   id           uuid primary key references auth.users(id) on delete cascade,
+  username     text,
   email        text,
   full_name    text not null default '',
-  phone        text,
+  phone        text check (phone is null or phone ~ '^01[0125][0-9]{8}$'),
   role         text not null default 'customer' check (role in ('owner', 'cashier', 'customer')),
   qr_code      uuid not null unique default gen_random_uuid(),
   stamps       int  not null default 0 check (stamps >= 0),
@@ -19,14 +20,16 @@ create table if not exists public.profiles (
   created_at   timestamptz not null default now()
 );
 
--- Enforce valid Egyptian mobile numbers (11 digits starting with 010/011/012/015)
+-- Ensure username exists even if profiles was created earlier without it
 alter table public.profiles
-  drop constraint if exists profiles_phone_eg_check;
-alter table public.profiles
-  add constraint profiles_phone_eg_check
-  check (phone is null or phone ~ '^01[0125][0-9]{8}$');
+  add column if not exists username text;
 
--- Allow multiple NULL/empty phones, enforce uniqueness on real mobile numbers
+-- Allow multiple NULL/empty usernames, enforce uniqueness on normalized usernames
+create unique index if not exists profiles_username_unique
+  on public.profiles (lower(username))
+  where username is not null and username <> '';
+
+-- Allow multiple NULL/empty phones, enforce uniqueness on real Egyptian mobile numbers
 create unique index if not exists profiles_phone_unique
   on public.profiles (phone)
   where phone is not null and phone <> '';
@@ -88,6 +91,7 @@ create table if not exists public.audit_log (
 
 -- ========== 2. NEW USER => CUSTOMER PROFILE TRIGGER ==========
 -- Role is NEVER read from signup metadata, so nobody can self-assign owner/cashier.
+-- Saves full_name, normalized username, and Egyptian mobile phone.
 
 create or replace function public.handle_new_user()
 returns trigger
@@ -95,14 +99,21 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  v_username text := nullif(lower(trim(coalesce(new.raw_user_meta_data->>'username', ''))), '');
+  v_phone    text := nullif(trim(coalesce(new.raw_user_meta_data->>'phone', '')), '');
+  v_name     text := trim(coalesce(new.raw_user_meta_data->>'full_name', ''));
 begin
-  insert into public.profiles (id, email, full_name, phone)
-  values (
-    new.id,
-    new.email,
-    coalesce(new.raw_user_meta_data->>'full_name', ''),
-    nullif(trim(coalesce(new.raw_user_meta_data->>'phone', '')), '')
-  );
+  if v_username is null and new.email is not null then
+    v_username := nullif(lower(split_part(new.email, '@', 1)), '');
+  end if;
+
+  if v_name = '' then
+    v_name := coalesce(v_username, '');
+  end if;
+
+  insert into public.profiles (id, username, email, full_name, phone)
+  values (new.id, v_username, new.email, v_name, v_phone);
   return new;
 end;
 $$;
@@ -113,12 +124,20 @@ create trigger on_auth_user_created
   for each row execute function public.handle_new_user();
 
 -- Backfill profiles for any auth users created before running this script
-insert into public.profiles (id, email, full_name, phone)
+insert into public.profiles (id, username, email, full_name, phone)
 select
   u.id,
+  coalesce(
+    nullif(lower(trim(coalesce(u.raw_user_meta_data->>'username', ''))), ''),
+    nullif(lower(split_part(coalesce(u.email, ''), '@', 1)), '')
+  ),
   u.email,
-  coalesce(u.raw_user_meta_data->>'full_name', ''),
-  nullif(trim(coalesce(u.raw_user_meta_data->>'phone', '')), '')
+  coalesce(nullif(trim(coalesce(u.raw_user_meta_data->>'full_name', '')), ''), split_part(coalesce(u.email, ''), '@', 1)),
+  case
+    when trim(coalesce(u.raw_user_meta_data->>'phone', '')) ~ '^01[0125][0-9]{8}$'
+      then trim(u.raw_user_meta_data->>'phone')
+    else null
+  end
 from auth.users u
 on conflict (id) do nothing;
 
